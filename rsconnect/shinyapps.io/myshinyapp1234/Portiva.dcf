@@ -1,0 +1,13 @@
+name: Portiva
+title: Portiva
+username: myshinyapp1234
+account: myshinyapp1234
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 16401474
+bundleId: 11426463
+url: https://myshinyapp1234.shinyapps.io/Portiva/
+version: 1
+asMultiple: FALSE
+asStatic: FALSE
+ignoredFiles: V0_app.R

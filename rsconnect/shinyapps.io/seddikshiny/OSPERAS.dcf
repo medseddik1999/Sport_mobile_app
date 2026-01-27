@@ -1,0 +1,12 @@
+name: OSPERAS
+title: OSPERAS
+username: seddikshiny
+account: seddikshiny
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 16388402
+bundleId: 11414160
+url: https://seddikshiny.shinyapps.io/OSPERAS/
+version: 1
+asMultiple: FALSE
+asStatic: FALSE

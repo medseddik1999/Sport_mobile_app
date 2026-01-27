@@ -1,0 +1,13 @@
+name: OSPERAS
+title: OSPERAS
+username: myshinyapp1234
+account: myshinyapp1234
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 16388379
+bundleId: 11426225
+url: https://myshinyapp1234.shinyapps.io/OSPERAS/
+version: 1
+asMultiple: FALSE
+asStatic: FALSE
+ignoredFiles: V0_app.R

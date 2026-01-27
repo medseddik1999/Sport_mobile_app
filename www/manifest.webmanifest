@@ -1,0 +1,20 @@
+{
+  "name": "Portiva",
+  "short_name": "Portiva",
+  "start_url": "/Portiva/",
+  "display": "standalone",
+  "background_color": "#0B1220",
+  "theme_color": "#3FA9F5",
+  "icons": [
+    {
+      "src": "Portiva192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "Portiva512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+name: PaSport
+title: PaSport
+username: seddikshiny
+account: seddikshiny
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 12389243
+bundleId: 10036529
+url: https://seddikshiny.shinyapps.io/PaSport/
+version: 1
+asMultiple: FALSE
+asStatic: FALSE

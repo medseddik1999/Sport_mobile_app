@@ -1,0 +1,151 @@
+/* styles.css */
+
+/* Styles généraux */
+.card {
+  border-radius: 30px;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.card-header {
+  font-size: 1.8em;
+  text-align: center;
+  font-weight: bold;
+}
+
+.graphiccont {
+  background: #1c1d1e;
+  border-radius: 20px;
+  box-shadow: rgba(0, 0, 0, 0.2) -17px 13px 8px;
+}
+
+/* Conteneur KPI */
+.kpi-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  padding: 5px;
+}
+
+.kpi-box {
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 10px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  flex: 1 1 100px;
+  max-width: 140px;
+  min-width: 80px;
+}
+
+.kpi-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #666;
+  margin-bottom: 4px;
+}
+
+.kpi-value {
+  font-size: 18px;
+  font-weight: 800;
+  color: #2196f3;
+  line-height: 1;
+}
+
+/* Boîte d'exercice */
+.ExoBox {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 15px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  flex: 1;
+  min-width: 250px;
+  margin: 10px;
+}
+
+/* Titre de la navbar */
+.navbar-title {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #EAF2FF;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5),
+               0 0 10px rgba(79, 140, 255, 0.35);
+  z-index: 10;
+}
+
+/* Style de la boîte d'info */
+.info-box {
+  height: 60px;
+  background: #3b5959;
+  margin-top: 0px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  padding: 10px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.info-box-item {
+  width: 48%;
+  text-align: center;
+}
+
+.info-box-label {
+  font-size: 12px;
+  margin-top: 3px;
+  margin-bottom: -2px;
+}
+
+.info-box-value {
+  font-size: 22px;
+  margin-top: 2px;
+  margin-bottom: 0;
+}
+
+/* Responsive */
+@media (max-width: 350px) {
+  .kpi-box {
+    flex: 1 1 40%;
+    padding: 8px;
+  }
+}
+
+/* Dans le CSS */
+.nav-buttons .btn-primary {
+  background-color: #3498db;
+  border-color: #2980b9;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-buttons .btn-primary:hover {
+  background-color: #2980b9;
+  transform: scale(1.1);
+  transition: all 0.3s ease;
+}
+
+.month-title {
+  background: linear-gradient(135deg, #3498db, #2c3e50);
+  padding: 10px 30px;
+  border-radius: 25px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+
