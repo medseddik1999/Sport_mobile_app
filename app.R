@@ -79,7 +79,7 @@ ui <- f7Page(
     tags$style(HTML("
       /* Styles spécifiques pour le calendrier */
       .calendar-container {
-        background-color: white;
+        background-color: #212529;
         padding: 15px;
         border-radius: 10px;
         margin-top: 10px;
@@ -199,7 +199,12 @@ ui <- f7Page(
             ),
             br(),
             echarts4rOutput("Spider", height = "350px") 
-          ),
+          ), 
+          f7Card(
+            title = "Days of performance",
+            plotlyOutput("heatmap")
+          )
+        , 
           f7Card(
             title = "Calendrier d'entraînement",
             div(class = "calendar-container",
@@ -375,7 +380,7 @@ server <- function(input, output, session) {
                              ifelse(Exercise %in% c("Seated Cable","Barbel rows","Pull Down","Back Exercice","Pull Down2"), "Back",
                                     ifelse(Exercise %in% c("Bar Curls","Rope Pullover","Incline Curls","Triceps Exercice","Biceps Exercice"), "Arms",
                                            ifelse(Exercise %in% c("Bench Press","Incline Bench Press","Chest Exercice","Dips"), "Chest",
-                                                  ifelse(Exercise %in%c("Overhead press","Shoulder Exercice"), "Shoulder", "Other")
+                                                  ifelse(Exercise %in%c("Overhead press","Shoulder Exercice"), "Shoulder", NA)
                                            )
                                     )
                              )
@@ -384,17 +389,7 @@ server <- function(input, output, session) {
     
     dita_2 <- dita_1 %>%
       group_by(Muscle) %>%
-      summarise(
-        number_of_Exo = n(), 
-        Weight = mean(Weight, na.rm = TRUE), 
-        Volume = mean(Volume, na.rm = TRUE)
-      ) %>%
-      filter(!is.na(Muscle))
-    
-    # S'assurer qu'on a 5 catégories
-    all_muscles <- c("LowerBody", "Back", "Arms", "Chest", "Shoulder")
-    dita_2 <- dita_2 %>%
-      complete(Muscle = all_muscles, fill = list(number_of_Exo = 0, Weight = 0, Volume = 0))
+      summarise(number_of_Exo = n(), Weight = mean(Weight), Volume = mean(Volume))
     
     dita_2$coeff <- c(1.2, 0.8, 0.8, 0.7, 1.0)
     dita_2$Weight_co <- dita_2$Weight * dita_2$coeff
@@ -402,12 +397,75 @@ server <- function(input, output, session) {
     
     dita_2 |>
       e_charts(Muscle) |>
-      e_radar(Weight_co, name = "Weight", legend = FALSE, 
-              max = ifelse(max(dita_2$Weight_co, na.rm = TRUE) > 0, max(dita_2$Weight_co, na.rm = TRUE) * 1.1, 100)) |>
-      e_color("blue") |>
-      e_tooltip(trigger = "item")
+      e_radar(Weight_co, name = "Weight", legend = FALSE) |>
+      e_color("blue")
+  })
+  output$heatmap <- renderPlotly({
+    day_levels <- c("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+    data <- dtt
+    
+    data$Weight <- as.numeric(data$Weight)
+    data$Sets <- as.numeric(data$Sets)
+    data$Repetitions <- as.numeric(data$Repetitions)
+    data$Date <- as.Date(data$Date)
+    data$day <- weekdays(data$Date)
+    data$Hour1 <- substr(data$Hour, 1, 2)
+    
+    data <- data %>%
+      mutate(
+        Volume = Weight * Repetitions * Sets,
+        Hour1 = factor(Hour1, levels = sprintf("%02d", 0:23))
+      )
+    
+    data$day <- factor(data$day, levels = day_levels)
+    
+    performance_data <- data %>%
+      group_by(day, Hour1) %>%
+      summarise(Total_Volume = sum(Volume, na.rm = TRUE)) %>%
+      ungroup()
+    
+    weekPer <- ggplot(performance_data, aes(x = Hour1, y = day, fill = Total_Volume)) +
+      geom_tile() +
+      scale_fill_gradient(low = "white", high = "blue", guide = "none") +
+      labs(x = "Heure", y = "", fill = "Volume total") +
+      theme_minimal() +
+      theme(
+        axis.text.x = element_text(angle = 0, hjust = 1, color = "white"),
+        axis.text.y = element_text(color = "white"),
+        axis.title.x = element_text(color = "white"),
+        axis.title.y = element_text(color = "white"),
+        plot.title = element_text(color = "white")
+      )
+    
+    ggplotly(weekPer) %>% layout(
+      plot_bgcolor = "#202529",
+      paper_bgcolor = "#202529",
+      font = list(color = "red")
+    ) %>%   config(
+      displayModeBar = FALSE,
+      scrollZoom = FALSE,
+      doubleClick = FALSE
+    )
   })
   
+  output$infoboxPK <- renderUI({
+    div(
+      class = "info-box",
+      
+      div(
+        class = "info-box-item",
+        h4("AVG Maximum Weight", class = "info-box-label"),
+        h3(paste0(round(max(as.numeric(dtt$Weight))), " Kg"), class = "info-box-value")
+      ),
+      
+      div(
+        class = "info-box-item",
+        h4("AVG Volume", class = "info-box-label"),
+        h3(paste0(round(mean(as.numeric(dtt$Weight) * as.numeric(dtt$Repetitions) * as.numeric(dtt$Sets))), ""), 
+           class = "info-box-value")
+      )
+    )
+  })
   # Variable réactive pour le mois courant
   current_date <- reactiveVal(Sys.Date())
   
@@ -480,28 +538,44 @@ server <- function(input, output, session) {
     training_days <- calendar_df$Day[calendar_df$Total_Volume > 0]
     
     # Créer le calendrier
-    tryCatch({
+    tryCatch({ 
+      frame = FALSE
       cal <- calendR(
         year = year_val,
         month = month_val,
         start = "M",
+        
         weeknames = c("Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"),
-        weeknames.size = 4,
+        weeknames.size = 5, 
+        weeknames.col = "#7f8b96",
         title = "",
+        
         special.days = training_days,
-        special.col = "#3498db",
+        special.col = "#5fa3dc",      # bleu plus soft / premium
+        
         gradient = FALSE,
-        low.col = "#ecf0f1",
-        bg.col = "white",
-        title.col = "#2c3e50",
-        days.col = "#34495e",
-        col = "#2c3e50",
-        week.number = TRUE,
-        week.number.col = "#95a5a6",
-        week.number.size = 8,
-        lty = 1,
-        lwd = 0.5
+        
+        # --- Backgrounds ---
+        bg.col  = "#1f252b",           # fond carte
+        low.col = "#242a30",           # cellules normales (quasi fusion)
+        
+        # --- Textes ---
+        days.col  = "#e8edf2",         # numéros jours
+        col       = "#1f252b",        # traits & texte principal
+        title.col = "#e8edf2",
+        
+        # --- Numéros de semaine ---
+        week.number = FALSE,
+        week.number.col  = "#7f8b96",  # secondaire discret
+        week.number.size = 7,
+        
+        # --- Grille ---
+        lwd = 0.05,  
+         # ⬅ grille : très fin
+                       # ⬅ clé : beaucoup plus fin
       )
+      
+      
       
       # Ajouter un titre
       title(main = paste("Jours d'entraînement -", format(month_start, "%B %Y")),
@@ -579,7 +653,10 @@ server <- function(input, output, session) {
     
     avg_volume <- ifelse(all(is.na(data2$Volume)), 0, mean(data2$Volume, na.rm = TRUE))
     card_info(avg_volume, label = 'Average Daily Volume', unite = '')
-  })
+  }) 
+  
+  
+  
   
   # Initialize exercise modules
   mod_exercise_server("chestExo", exercise = "Bench Press")
