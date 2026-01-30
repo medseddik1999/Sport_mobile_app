@@ -135,7 +135,8 @@ ui <- f7Page(
         width: 12px;
         height: 12px;
         border-radius: 3px;
-      }
+      } 
+      
     "))
   ),
   
@@ -188,56 +189,80 @@ ui <- f7Page(
           tabName = "Tab2",
           icon = f7Icon("home", lib = "md"),
           
-          f7Card(
-            title = "Profile", 
-            f7Block(
-              tags$div(
-                class = "kpi-container",
-                uiOutput('kpi_poids'),
-                uiOutput('kpi_volume')
+          # ───────────────
+          # PROFILE (STATIQUE)
+          # ───────────────
+          f7Swiper(
+            id = "home_swiper_top",
+            options = list(
+              spaceBetween = 15,
+              slidesPerView = 1.05
+            ),f7Slide(
+            f7Card(
+              title = "Profile",
+              f7Block(
+                tags$div(
+                  class = "kpi-container",
+                  uiOutput("kpi_poids"),
+                  uiOutput("kpi_volume")
+                )
+              ),
+              br(),
+              echarts4rOutput("Spider", height = "350px")
+            )
+          )),
+          
+          # ───────────────
+          # SWIPE EN BAS
+          # ───────────────
+          f7Swiper(
+            id = "home_swiper_bottom",
+            options = list(
+              spaceBetween = 15,
+              slidesPerView = 1.05
+            ),
+            
+            f7Slide(
+              f7Card(
+                title = "Calendrier d'entraînement",
+                div(
+                  class = "calendar-container",
+                  div(
+                    class = "calendar-nav",
+                    div(
+                      class = "calendar-btn-wrapper",
+                      f7Button(
+                        "prev_month", "",
+                        icon = f7Icon("chevron_left"),
+                        fill = FALSE
+                      )
+                    ),
+                    div(
+                      class = "month-title",
+                      textOutput("current_month")
+                    ),
+                    div(
+                      class = "calendar-btn-wrapper",
+                      f7Button(
+                        "next_month", "",
+                        icon = f7Icon("chevron_right"),
+                        fill = FALSE
+                      )
+                    )
+                  ),
+                  plotOutput("calendar_plot", height = "400px")
+                )
               )
             ),
-            br(),
-            echarts4rOutput("Spider", height = "350px") 
-          ), 
-          f7Card(
-            title = "Days of performance",
-            plotlyOutput("heatmap")
-          )
-        , 
-          f7Card(
-            title = "Calendrier d'entraînement",
-            div(class = "calendar-container",
-                div(class = "calendar-nav",
-                    # Solution: Wrapper div autour du bouton
-                    div(class = "calendar-btn-wrapper",
-                        f7Button("prev_month", "", icon = f7Icon("chevron_left"), 
-                                 fill = FALSE)
-                    ),
-                    div(class = "month-title", 
-                        textOutput("current_month")),
-                    div(class = "calendar-btn-wrapper",
-                        f7Button("next_month", "", icon = f7Icon("chevron_right"), 
-                                 fill = FALSE)
-                    )
-                ),
-                plotOutput("calendar_plot", height = "400px"),
-                div(class = "calendar-legend",
-                    div(class = "legend-item",
-                        div(class = "legend-dot", style = "background-color: #3498db;"),
-                        span("Jours avec entraînement")
-                    ),
-                    div(class = "legend-item",
-                        div(class = "legend-dot", style = "background-color: #ecf0f1; border: 1px solid #bdc3c7;"),
-                        span("Pas d'entraînement")
-                    ),
-                    div(class = "legend-item",
-                        div(class = "legend-dot", style = "background-color: transparent; border: 1px dashed #95a5a6;"),
-                        span("Numéro de semaine")
-                    )
-                )
+            
+            f7Slide(
+              f7Card(
+                title = "Days of performance",
+                plotlyOutput("heatmap")
+              )
             )
           )
+          
         ),
         
         # Tab 1: Performance tracking
