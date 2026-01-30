@@ -192,12 +192,6 @@ ui <- f7Page(
           # ───────────────
           # PROFILE (STATIQUE)
           # ───────────────
-          f7Swiper(
-            id = "home_swiper_top",
-            options = list(
-              spaceBetween = 15,
-              slidesPerView = 1.05
-            ),f7Slide(
             f7Card(
               title = "Profile",
               f7Block(
@@ -208,21 +202,13 @@ ui <- f7Page(
                 )
               ),
               br(),
-              echarts4rOutput("Spider", height = "350px")
+              echarts4rOutput("Spider", height = "320px")
             )
-          )),
+          ,
           
           # ───────────────
           # SWIPE EN BAS
           # ───────────────
-          f7Swiper(
-            id = "home_swiper_bottom",
-            options = list(
-              spaceBetween = 15,
-              slidesPerView = 1.05
-            ),
-            
-            f7Slide(
               f7Card(
                 title = "Calendrier d'entraînement",
                 div(
@@ -252,16 +238,14 @@ ui <- f7Page(
                   ),
                   plotOutput("calendar_plot", height = "400px")
                 )
-              )
-            ),
+              ),
             
-            f7Slide(
               f7Card(
                 title = "Days of performance",
                 plotlyOutput("heatmap")
               )
-            )
-          )
+            
+          
           
         ),
         
@@ -643,7 +627,7 @@ server <- function(input, output, session) {
       div(
         class = "info-box-item",
         h4("AVG Maximum Weight", class = "info-box-label"),
-        h3(paste0(round(max_weight), " Kg"), class = "info-box-value")
+        h3(paste0(round(max_weight), "Kg"), class = "info-box-value")
       ),
       
       div(
@@ -656,29 +640,91 @@ server <- function(input, output, session) {
   })
   
   output$kpi_poids <- renderUI({
-    dita_1 <- dtt
-    dita_1$Weight <- as.numeric(dita_1$Weight)
-    avg_weight <- ifelse(all(is.na(dita_1$Weight)), 0, mean(dita_1$Weight, na.rm = TRUE))
-    card_info(avg_weight)
+    
+    data <- dtt
+    data$Weight <- as.numeric(data$Weight)
+    data$Date <- as.Date(data$Date)
+    
+    # Poids moyen par séance (par jour)
+    daily_weight <- data %>% 
+      group_by(Date) %>% 
+      summarise(Weight = mean(Weight, na.rm = TRUE), .groups = "drop")
+    
+    # Ajout semaine
+    daily_weight <- daily_weight %>%
+      mutate(Week = as.Date(cut(Date, "week")))
+    
+    # Identification semaine courante
+    daily_weight <- daily_weight %>%
+      mutate(lastweek = Week == max(Week))
+    
+    # Moyenne poids par séance – semaine courante
+    W_week <- mean(
+      daily_weight$Weight[daily_weight$lastweek],
+      na.rm = TRUE
+    )
+    
+    # Moyenne poids par séance – historique passé
+    W_lastweek <- mean(
+      daily_weight$Weight[!daily_weight$lastweek],
+      na.rm = TRUE
+    )
+    
+    # Évolution %
+    evolution_weight <- ifelse(
+      W_lastweek == 0, 0,
+      round(((W_week - W_lastweek) / W_lastweek) * 100, 1)
+    )
+    
+    card_info(
+      valeur = W_week,
+      label = "Average Lifted",
+      unite = "kg",
+      progress = evolution_weight,
+      progress_type = "percent"
+    )
   })
   
+  
+  
   output$kpi_volume <- renderUI({
+    
     data <- dtt
     data$Weight <- as.numeric(data$Weight)
     data$Sets <- as.numeric(data$Sets)
     data$Repetitions <- as.numeric(data$Repetitions)
+    data$Date <- as.Date(data$Date)
     
+    # Calcul du volume
     data <- data %>%
       mutate(Volume = Weight * Repetitions * Sets)
     
-    data$Date <- as.Date(data$Date)
-    data2 <- data %>% 
+    # Volume journalier
+    daily_volume <- data %>% 
       group_by(Date) %>% 
-      summarise(Volume = sum(Volume, na.rm = TRUE))
+      summarise(Volume = sum(Volume, na.rm = TRUE), .groups = "drop")
     
-    avg_volume <- ifelse(all(is.na(data2$Volume)), 0, mean(data2$Volume, na.rm = TRUE))
-    card_info(avg_volume, label = 'Average Daily Volume', unite = '')
-  }) 
+    # Ajout semaine
+    daily_volume <- daily_volume %>%
+      mutate(Week = as.Date(cut(Date, "week")))
+    
+    daily_volume <- daily_volume %>%
+      mutate(lastweek=ifelse(Week==max(Week),T,F))
+    
+    V_week=mean(daily_volume$Volume) 
+    V_lastweek=mean(daily_volume$Volume[daily_volume$lastweek==F]) 
+    evolution_volume=round(((V_week-V_lastweek)/V_lastweek)*100,1)
+
+    
+    card_info(
+      valeur = V_week,
+      label = "Average Volume",
+      unite = "",
+      progress = evolution_volume,
+      progress_type = "percent"
+    )
+  })
+  
   
   
   

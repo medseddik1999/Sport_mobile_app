@@ -33,9 +33,9 @@
   padding: 10px;
   text-align: center;
   box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-  flex: 1 1 100px;
-  max-width: 140px;
-  min-width: 80px;
+  flex: 1 1 50px;
+  max-width: 200px;
+  min-width: 120px;
 }
 
 .kpi-label {
@@ -153,6 +153,23 @@
 } 
 
 
+.kpi-progress {
+  font-size: 0.9em;
+  margin-top: 6px;
+  font-weight: 600;
+}
+
+.kpi-positive {
+  color: #2ecc71; /* vert */
+}
+
+.kpi-negative {
+  color: #e74c3c; /* rouge */
+}
+
+.kpi-neutral {
+  color: #95a5a6; /* gris */
+}
 
 
 
