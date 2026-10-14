@@ -5,7 +5,7 @@ library("googlesheets4")
 library(tibble) 
 
 
-sheet_url <- "https://docs.google.com/spreadsheets/d/1yI7nJ5DMDanYHfqhP_GmQAmjB5KKp17qRQ8V-0NXtJQ/edit?gid=1389436504#gid=1389436504"
+sheet_url <- "https://docs.google.com/spreadsheets/d/1yI7nJ5D=1389436504#gid=1389436504"
 
 # Lire la feuille de calcul
 sheet <- read_sheet(sheet_url)
